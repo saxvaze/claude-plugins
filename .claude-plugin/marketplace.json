@@ -1,14 +1,23 @@
 {
   "name": "saxvaze-plugins",
   "description": "Claude Code plugins by saxvaze.",
-  "owner": { "name": "saxvaze", "url": "https://github.com/saxvaze" },
+  "owner": {
+    "name": "saxvaze",
+    "url": "https://github.com/saxvaze"
+  },
   "plugins": [
     {
       "name": "saxvaze",
       "source": "./",
-      "description": "svg-to-font: manage IcoMoon icon fonts without the IcoMoon website.",
+      "description": "SVG to Font: add, replace, rename and remove icons in IcoMoon icon fonts without the IcoMoon website.",
       "category": "development",
-      "tags": ["icomoon", "icon-font", "svg", "fonts", "css"]
+      "tags": [
+        "icomoon",
+        "icon-font",
+        "svg",
+        "fonts",
+        "css"
+      ]
     }
   ]
 }

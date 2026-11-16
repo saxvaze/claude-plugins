@@ -1,8 +1,6 @@
-# saxvaze — Claude Code plugins
+# SVG to Font
 
-## `/saxvaze:svg-to-font`
-
-Add, replace, rename and remove icons in an **IcoMoon icon font** without opening icomoon.io. Claude updates the IcoMoon JSON, rebuilds every font file and edits your stylesheet, in your project's existing format.
+Turn SVG files into icons in your project's icon font, without leaving your editor. **SVG to Font** is a Claude Code skill for projects that use an icon font made with [IcoMoon](https://icomoon.io): give Claude an SVG and a name, and it updates the IcoMoon project file, rebuilds every font file and adds the class to your stylesheet in the style your project already uses. It can also replace an icon's artwork, rename an icon, remove icons, and check that everything is in sync.
 
 ```
 /saxvaze:svg-to-font add ~/Downloads/pencil.svg as edit
@@ -13,9 +11,33 @@ Add, replace, rename and remove icons in an **IcoMoon icon font** without openin
 /saxvaze:svg-to-font check
 ```
 
-You don't have to type the command: asking Claude something like "add this SVG to our icon font" also triggers the skill.
+You don't have to type the command: asking Claude something like "add this SVG to our icon font" also uses the skill.
 
-### Install
+SVG to Font is an independent project and isn't affiliated with or endorsed by IcoMoon.
+
+## How it works
+
+1. **One-time setup per project.** The first run searches the repository for the IcoMoon JSON, the font files and the stylesheets that map class names to characters, shows you what it found, and saves it to `.svg-to-font.json` at the repo root. Commit that file so teammates skip this step. Monorepos with several icon fonts get one entry ("target") each.
+2. **Adding an icon.** The SVG is converted into a single filled shape (strokes outlined, transforms applied, white shapes turned into holes), given the next free character, added to the IcoMoon JSON, and drawn into every font file. Claude shows you a preview image of each new icon before writing anything.
+3. **Stylesheet entries** are copied from your existing ones, so indentation, quotes and hex style match.
+4. **Afterwards** Claude looks for other places your project lists icon names, such as a TypeScript type, and offers to update them.
+
+| | Supported |
+|---|---|
+| IcoMoon files | project `*.icomoon.json`, `selection.json` |
+| Fonts | `.ttf`, `.otf`, `.woff`, `.woff2`, IcoMoon SVG fonts |
+| Stylesheets | CSS `::before` rules, IcoMoon's SCSS/LESS export, Sass/Less variables, CSS custom properties, Sass maps |
+
+Existing icons are never redrawn: their glyphs are copied from your current fonts, and every rebuilt font is checked so they can't move. More detail: [`formats.md`](skills/svg-to-font/references/formats.md).
+
+## What it runs and changes on your machine
+
+- **Runs** one bundled Python script, [`svg_to_font.py`](skills/svg-to-font/scripts/svg_to_font.py), plus `git ls-files` to list the repository's files, and `rg`/`grep` searches for icon usages.
+- **Installs**, only if missing and after telling you: the Python packages pinned in [`requirements.txt`](skills/svg-to-font/scripts/requirements.txt) (fonttools, picosvg, skia-pathops, brotli, pillow), for your user or in a temporary virtual environment. Nothing is added to your project's dependencies.
+- **Writes** only the files listed in `.svg-to-font.json` (the IcoMoon JSON, the font files and the stylesheets), `.svg-to-font.json` itself, and preview files in your system's temp folder. Code that uses a renamed or removed icon is changed only after you confirm.
+- **Network:** none. No telemetry, no uploads, and the IcoMoon website isn't contacted.
+
+## Install
 
 In Claude Code:
 
@@ -24,7 +46,7 @@ In Claude Code:
 /plugin install saxvaze@saxvaze-plugins
 ```
 
-To install it for everyone working on a repository, add this to the repo's `.claude/settings.json`; teammates are asked to install it when they trust the folder:
+To offer it to everyone working in a repository, add this to the repository's `.claude/settings.json`:
 
 ```json
 {
@@ -35,58 +57,23 @@ To install it for everyone working on a repository, add this to the repo's `.cla
 }
 ```
 
-Updates: `/plugin marketplace update saxvaze-plugins`.
+**Requirements:** Python 3.11 or later, and a local checkout of your project, so it's built for Claude Code (and Cowork with a project folder).
 
-**Requirements:** Python 3.9+. With [uv](https://docs.astral.sh/uv/) installed nothing else is needed; otherwise Claude installs `fonttools`, `picosvg`, `brotli` and `pillow` with `pip --user` on first use. Nothing is added to your project's dependencies.
+## Limitations
 
-### Works with your layout
-
-The first run searches the repo and writes `.svg-to-font.json` (commit it so teammates skip setup). Any folder structure and framework works — the skill only edits files. Monorepos with several icon fonts get one target each (`/saxvaze:svg-to-font admin add …`).
-
-| | Supported |
-|---|---|
-| IcoMoon files | project `*.icomoon.json`, `selection.json` |
-| Fonts | `.ttf`, `.otf`, `.woff`, `.woff2`, IcoMoon SVG fonts |
-| Stylesheets | CSS `::before` rules, IcoMoon's SCSS/LESS export, Sass/Less variables, CSS custom properties, Sass maps |
-
-Details: [`references/formats.md`](skills/svg-to-font/references/formats.md).
-
-### Safe by design
-
-- Existing glyphs are copied from your current fonts, never redrawn; every rebuilt font is checked so existing icons can't move.
-- New glyphs are placed with a transform fitted to your existing icons, so they line up with the rest.
-- Strokes are converted to outlines, transforms applied, white shapes become cut-outs.
-- Every change can be previewed (`--dry-run`, a PNG per icon, an HTML page of all icons) before files are written.
-
-### Limitations
-
-- Needs the IcoMoon JSON, which holds the icons' outlines. Download it once from icomoon.io if your repo only has the fonts.
+- The IcoMoon JSON is required, because it holds the icons' outlines. If your repository only has the fonts, download the JSON once from your IcoMoon project.
 - `.eot` files aren't rebuilt; IcoMoon multicolor icons and variable fonts aren't supported.
-
-## Repository layout
-
-```
-.claude-plugin/
-  marketplace.json      marketplace "saxvaze-plugins", one plugin
-  plugin.json           plugin "saxvaze" (the /saxvaze: prefix)
-skills/
-  svg-to-font/          the skill: SKILL.md, scripts/, references/
-tests/run_tests.py      end-to-end tests over four sample project styles
-```
-
-New skills go in `skills/<name>/` and become `/saxvaze:<name>`. Bump `version` in `.claude-plugin/plugin.json` when releasing so users get the update.
 
 ## Development
 
-```bash
-pip install fonttools picosvg brotli pillow opentype-sanitizer
-npm install -g sass less        # optional: compiles the edited stylesheets in tests
-python3 tests/run_tests.py
-claude --plugin-dir .           # try the plugin locally without installing
+```
+.claude-plugin/        plugin.json (plugin "saxvaze"), marketplace.json, icon
+skills/svg-to-font/    SKILL.md, scripts/, references/
+tests/run_tests.py     end-to-end tests over four sample project layouts
 ```
 
-The tests build four fake projects — an Nx-style monorepo with plain CSS, an untouched IcoMoon SCSS export with woff2/SVG/EOT fonts, a React-style app with LESS + CSS variables, and a Sass map — and run every command against each, then compile the stylesheets and validate the fonts with the same sanitizer browsers use. CI runs them on every push.
+Run the tests with the packages from `requirements.txt` installed (`sass`, `lessc` and `opentype-sanitizer` are optional extras that compile the edited stylesheets and validate fonts like a browser does): `python3 tests/run_tests.py`. Try local changes with `claude --plugin-dir .`. Raise `version` in `plugin.json` for each release.
 
 ## License
 
-MIT
+MIT, see [LICENSE](LICENSE).

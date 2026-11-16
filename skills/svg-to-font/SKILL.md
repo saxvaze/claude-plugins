@@ -11,11 +11,10 @@ Below, `RUN` stands for the command that runs the script (Step 0). Run it from i
 
 ## Step 0 — how to run the script
 
-`SCRIPT` is `${CLAUDE_SKILL_DIR}/scripts/svg_to_font.py` (outside Claude Code: `scripts/svg_to_font.py` in the folder containing this file). Use the first option that works and keep using it for the session:
+`SCRIPT` is `${CLAUDE_SKILL_DIR}/scripts/svg_to_font.py` (outside Claude Code: `scripts/svg_to_font.py` in the folder containing this file). It needs Python 3.11+ and the exact package versions in `scripts/requirements.txt`.
 
-1. If `uv` is installed: `uv run --with fonttools --with picosvg --with brotli --with pillow python3 SCRIPT`
-2. If `python3 -c "import fontTools, picosvg"` succeeds: `python3 SCRIPT`
-3. Otherwise install for the user (`python3 -m pip install --user fonttools picosvg brotli pillow`) and use 2. On Nix, or when pip is blocked, the script's error message lists alternatives; don't add anything to the project's own dependencies.
+1. If `python3 -c "import fontTools, picosvg"` succeeds, `RUN` is `python3 SCRIPT`.
+2. Otherwise tell the user the script needs a few Python packages, then install the pinned versions for their user only: `python3 -m pip install --user -r ${CLAUDE_SKILL_DIR}/scripts/requirements.txt`. If pip refuses (externally managed Python, Nix), make a venv in `/tmp/svg-to-font-venv`, install the requirements there, and use its `python` as `RUN`. Never add these packages to the project's own dependency files.
 
 ## Step 1 — make sure the project is set up
 

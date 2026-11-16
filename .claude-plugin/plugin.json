@@ -1,11 +1,23 @@
 {
   "name": "saxvaze",
-  "displayName": "saxvaze",
-  "version": "1.0.0",
-  "description": "Skills by saxvaze. svg-to-font: add, replace, rename and remove icons in IcoMoon icon fonts locally — updates the IcoMoon JSON, rebuilds ttf/otf/woff/woff2/svg fonts and edits your CSS/SCSS/LESS, in any project layout.",
-  "author": { "name": "saxvaze", "url": "https://github.com/saxvaze" },
+  "displayName": "SVG to Font by saxvaze",
+  "version": "1.0.1",
+  "description": "Turn SVG files into icons in your icon font. Adds, replaces, renames and removes icons in IcoMoon-based icon fonts locally: updates the IcoMoon project JSON, rebuilds the ttf/otf/woff/woff2/svg font files and edits your CSS/SCSS/LESS in its existing style, in any project layout.",
+  "author": {
+    "name": "saxvaze",
+    "url": "https://github.com/saxvaze"
+  },
   "homepage": "https://github.com/saxvaze/claude-plugins",
   "repository": "https://github.com/saxvaze/claude-plugins",
   "license": "MIT",
-  "keywords": ["icomoon", "icon-font", "svg", "icons", "fonts", "css", "scss", "less"]
+  "keywords": [
+    "icomoon",
+    "icon-font",
+    "svg",
+    "icons",
+    "fonts",
+    "css",
+    "scss",
+    "less"
+  ]
 }

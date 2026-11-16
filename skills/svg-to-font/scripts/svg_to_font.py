@@ -31,11 +31,13 @@ import sys
 import tempfile
 
 DEP_HELP = """Missing Python packages: {missing}
-Install one of these ways (no project changes needed):
-  uv:   uv run --with fonttools --with picosvg --with brotli --with pillow python3 {script} ...
-  pip:  python3 -m pip install --user fonttools picosvg brotli pillow
+Install the pinned versions (Python 3.11+, nothing is added to your project):
+  pip:  python3 -m pip install --user -r {reqs}
+  venv: python3 -m venv /tmp/svg-to-font-venv && /tmp/svg-to-font-venv/bin/pip install -r {reqs}
+        then run the script with /tmp/svg-to-font-venv/bin/python
   Nix:  nix-shell -p 'python3.withPackages (ps: [ ps.fonttools ps.picosvg ps.brotli ps.pillow ])'
 """
+REQS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "requirements.txt")
 
 try:
     from fontTools.ttLib import TTFont
@@ -52,7 +54,7 @@ try:
     from fontTools.svgLib.path import parse_path
     from fontTools.misc.timeTools import timestampNow
 except ImportError:
-    sys.exit(DEP_HELP.format(missing="fonttools", script=__file__))
+    sys.exit(DEP_HELP.format(missing="fonttools", reqs=REQS))
 
 CONFIG_NAME = ".svg-to-font.json"
 LEGACY_CONFIG_NAMES = (".iconfont.json",)
@@ -497,7 +499,7 @@ def svg_to_grid_paths(svg_path, height):
         from picosvg.svg_types import SVGPath
         from picosvg import svg_pathops
     except ImportError:
-        sys.exit(DEP_HELP.format(missing="picosvg", script=__file__))
+        sys.exit(DEP_HELP.format(missing="picosvg", reqs=REQS))
     warnings = []
     try:
         pico = SVG.parse(svg_path).topicosvg()
@@ -761,7 +763,7 @@ def rebuild_binary(ref_path, ch, cal, out_path):
     try:
         fb.save(out_path)
     except ImportError as e:
-        sys.exit(DEP_HELP.format(missing=f"brotli (needed for woff2: {e})", script=__file__))
+        sys.exit(DEP_HELP.format(missing=f"brotli (needed for woff2: {e})", reqs=REQS))
 
 
 SVG_GLYPH = re.compile(r"^[ \t]*<glyph\b[^>]*/>[ \t]*\n?", re.M)
