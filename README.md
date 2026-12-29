@@ -64,6 +64,10 @@ To offer it to everyone working in a repository, add this to the repository's `.
 - The IcoMoon JSON is required, because it holds the icons' outlines. If your repository only has the fonts, download the JSON once from your IcoMoon project.
 - `.eot` files aren't rebuilt; IcoMoon multicolor icons and variable fonts aren't supported.
 
+## Also in this marketplace
+
+[**three.js Game Craft**](plugins/threejs-games/README.md): a skill for building good-looking, smooth three.js games in the browser. Install it with `/plugin install threejs-games@saxvaze-plugins`.
+
 ## Development
 
 ```
