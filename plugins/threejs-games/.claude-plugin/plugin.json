@@ -1,8 +1,8 @@
 {
   "name": "threejs-games",
   "displayName": "three.js Game Craft",
-  "version": "1.0.0",
-  "description": "Guidance for building good-looking, smooth three.js games in the browser: 32 graphics techniques with numbers and checks, tested WebGL and WebGPU pipelines, speed limits, phones, and the usual traps.",
+  "version": "1.1.0",
+  "description": "Guidance for building good-looking, smooth three.js games in the browser: 32 graphics techniques with numbers and checks, tested WebGL and WebGPU pipelines, hits, damage and sound, speed limits, phones, and the usual traps.",
   "author": {
     "name": "saxvaze",
     "url": "https://github.com/saxvaze"
@@ -10,5 +10,5 @@
   "homepage": "https://github.com/saxvaze/claude-plugins/tree/main/plugins/threejs-games",
   "repository": "https://github.com/saxvaze/claude-plugins",
   "license": "MIT",
-  "keywords": ["threejs", "webgl", "webgpu", "tsl", "game", "graphics", "shaders", "performance"]
+  "keywords": ["threejs", "webgl", "webgpu", "tsl", "game", "graphics", "shaders", "performance", "audio"]
 }

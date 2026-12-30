@@ -1,6 +1,6 @@
 ---
 name: threejs-game-craft
-description: Use when building, restyling, reviewing or speeding up a three.js game or real-time 3D scene in the browser, with WebGLRenderer, WebGPURenderer or TSL. Triggers include "make it look better", "realistic", "AAA" or "it looks flat or cheap"; adding bloom, shadows, water, waves, weather, snow, particles, motion blur, god rays or any other visual effect; a game that stutters, runs slowly, looks different on phones or behaves differently at other frame rates; and calling a game or its graphics finished.
+description: Use when building, restyling, reviewing or speeding up a three.js game or real-time 3D scene in the browser, with WebGLRenderer, WebGPURenderer or TSL. Triggers include "make it look better", "realistic", "AAA" or "it looks flat or cheap"; adding bloom, shadows, water, waves, weather, snow, particles, motion blur, god rays or any other visual effect; a game that stutters, runs slowly, looks different on phones or behaves differently at other frame rates; hits, damage and weapon or engine sound that feel weak; and calling a game or its graphics finished.
 license: MIT
 ---
 
@@ -28,7 +28,8 @@ Read the page when you reach that work, not all of them at the start.
 | You are about to | Read |
 |---|---|
 | Build or fix one of the 32 techniques | [references/techniques.md](references/techniques.md): how to build it, what goes wrong, how to check it. Search for `**<number>.` |
-| Set up the renderer, effects chain, waves, or arm and leg joints | [references/pipeline.md](references/pipeline.md): tested code to copy |
+| Set up the renderer, effects chain, soft smoke, waves, or arm and leg joints | [references/pipeline.md](references/pipeline.md): tested code to copy |
+| Make shots, blows, damage, falling bodies or sounds feel right | [references/hits-and-sound.md](references/hits-and-sound.md) |
 | Add lamps, shadows, loading, quality levels or phone support, or find what is slow | [references/speed-and-traps.md](references/speed-and-traps.md) |
 | Write movement, collision, enemies, comfort settings, saving or tests | [references/gameplay.md](references/gameplay.md) |
 
@@ -52,6 +53,13 @@ Take the answer from the request or the project. Otherwise choose, and tell the 
 | Own shaders | TSL nodes only. `ShaderMaterial` is rejected | `ShaderMaterial`, `onBeforeCompile` |
 | Effects chain | `RenderPipeline` | `EffectComposer` |
 | Ready in the addons | AO, god rays, motion blur, TRAA, SSR, bloom, LUT, depth of field | Bloom, LUT, SMAA, FXAA, depth of field. **No AO, SSR, god rays or motion blur: you write them** |
+
+### A game that already exists
+
+1. **Read what it does before you advise it.** Search the code for each technique you want to propose. A good game has most of them already, sometimes in a better form than here.
+2. **Measure before you promise speed.** Which part of the frame is slow in the busiest view?
+3. **Give a short list first**, at most six lines: what is missing now, what the player will notice, small, medium or large. Say also what you would leave alone. Change nothing yet.
+4. **One item at a time**, each compared with the old version and accepted before the next.
 
 ## 2. Choose the techniques
 
@@ -126,6 +134,7 @@ Under the table, say what you left out, what is slow and what you did not test. 
 - [ ] You looked at the main view, the darkest place, the brightest place and the busiest moment. The player, the enemies and the way forward can be found at a glance in all four.
 - [ ] The whole frame was measured in the busiest view: draw calls, triangles, milliseconds.
 - [ ] The first shot, the first explosion and the first enemy do not make the game stop.
+- [ ] Loading the same level again leaves `renderer.info.memory` as it was.
 - [ ] Low quality and a phone screen were looked at, and the WebGL 2 fallback if you use WebGPU (`forceWebGL: true`).
 - [ ] Shake, blur and flashes can be turned off.
 

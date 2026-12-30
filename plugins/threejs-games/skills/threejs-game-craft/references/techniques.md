@@ -32,6 +32,7 @@ Each has the reason it exists, how to build it, what goes wrong, and how to chec
 
 **4. PBR materials** (physically based rendering) – metal looks like metal and glass like glass.
 - Build: `MeshStandardMaterial`. `metalness` is 0 or 1, with values between only where dirt meets metal. Keep base colours away from pure black and pure white. Use `MeshPhysicalMaterial` only where its extra feature is visible: clear coat, transmission, sheen.
+- Brushed metal: `anisotropy` on `MeshPhysicalMaterial`. A lamp is smeared **across** the scratches, not along them. three.js smears it along the u direction of the texture, so either u runs across the scratches or `anisotropyRotation` is `Math.PI / 2`. Start at 0.4 and compare with 0: much more, and the metal looks like dull plastic. Fade out drawn scratches where they are thinner than two pixels, or they flicker.
 - Avoid: metal without an environment map (it turns black); `transmission` on many objects, since it draws the scene again; light and shadow painted into the colour texture.
 - Check: put a metal, a rubber and a glass ball side by side. Anybody can tell which is which.
 
@@ -107,7 +108,7 @@ Each has the reason it exists, how to build it, what goes wrong, and how to chec
 ## Movement
 
 **11. Particles** – snow, sparks and dust, each on its own path.
-- Build: one draw call per kind, from a fixed pool. Move them on the GPU when there are thousands. Give each its own speed, size, turn and lifetime. Fade them where they meet a surface (`softParticles` in TSL). Snow and dust take on the colour of the light around them.
+- Build: one draw call per kind, from a fixed pool. Move them on the GPU when there are thousands. Give each its own speed, size, turn and lifetime. Fade them where they meet a surface: `softParticles` in TSL, `soft.js` in [pipeline.md](pipeline.md) for GLSL. Snow and dust take on the colour of the light around them.
 - Avoid: creating objects during play; large see-through sprites close to the camera, which are the most common cause of a slow frame; glow on things that do not glow.
 - Check: the heaviest burst, right in front of the camera, stays within the frame time.
 
@@ -194,12 +195,13 @@ A game with all 32 can still look or feel wrong. Also plan for these:
 | **Smooth edges** (TRAA, SMAA) | Shimmering edges ruin every other effect. The largest gap in the list |
 | **Fog with height and distance** | Depth and scale for almost nothing, and it hides where the world ends |
 | **Levels of detail and culling** | What makes instancing affordable |
-| **Decals** | Dirt, cracks, bullet marks and paint break up repeated surfaces |
+| **Decals** | Dirt, cracks, bullet marks and paint break up repeated surfaces. On bodies that move: [hits-and-sound.md](hits-and-sound.md) |
 | **Wetness** | Darker and smoother after rain. A cheap way to a rich picture |
 | **Screen-space reflections** | For wet or polished floors where one flat mirror is not enough |
 | **Bounced light** (`LightProbeGrid`, baked light) | Keeps rooms from looking dead in the shade |
 | **Depth of field** | For cutscenes and menus. Rarely during play |
 | **Camera feel** | Shake, recoil and field of view that follow what happens, all with a setting |
+| **Answers to a hit** | Marks, sparks, movement and sound that follow from the material: [hits-and-sound.md](hits-and-sound.md) |
 | **Sound** | Half of the feeling of weight. Echo by place, small variations, nothing repeated exactly |
 | **Comfort settings** | Off switches for shake, motion blur and flashes |
 

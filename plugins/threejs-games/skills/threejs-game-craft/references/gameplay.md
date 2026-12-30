@@ -44,6 +44,11 @@ up -= gravity * dt;
 - **Keep one glowing part on every enemy** in a dark game, and switch it off when they die.
 - **The player and the enemies see equally far** in fog and storms. If the picture hides an enemy, the enemy must lose the player too.
 
+## Input that waits
+
+- **A wait must not start again with each press.** An empty gun that reloads by itself after a short pause never reloads for a player who keeps clicking, if each click sets the pause again. Start it once, when the gun runs empty.
+- **Test the impatient player:** press each button 2 to 8 times a second through every wait, reload and door.
+
 ## Feel and comfort
 
 - **Shake, bob, roll and recoil go through one setting from 0 to 1.** At 0 the camera does not move by itself at all.
@@ -51,7 +56,7 @@ up -= gravity * dt;
 - **An effect must not hide the target.** Make the muzzle flash smaller while aiming, and dimmer on guns that fire quickly.
 - **No game keys on Ctrl, Cmd or Alt.** Ctrl+W closes the tab, and the page cannot prevent it. Crouch on C.
 - **Read `event.code`, not `event.key`**, so that W A S D works on every keyboard. Forget all held keys when the window loses focus.
-- **Sound is half of the weight.** Vary each repeated sound a little, let walls dull it, delay what is far away, and give each place its own echo.
+- **Sound is half of the weight.** Vary each repeated sound a little, let walls dull it, delay what is far away, and give each place its own echo. More in [hits-and-sound.md](hits-and-sound.md).
 
 ## Saving
 
@@ -64,6 +69,8 @@ up -= gravity * dt;
 
 - **Rules without graphics get ordinary tests:** saving, collision, pathfinding, timing, mission steps.
 - **A bot that plays through the real inputs** answers two questions: can this level be finished, and how often does one die? Results vary a lot, so judge by at least 10 runs, and compare with the old version in the same minutes.
+- **A bot that stops is a finding, not bad luck.** Look at where it stands and what it is trying to do before you run it again. It presses buttons as players do and you do not.
+- **A tab in the background draws almost no frames** and slows its timers. Step the game by hand in tests, or keep the tab in view.
 - **Let the player run, jump and crouch at random** for some thousand simulated minutes after changing movement or collision, and check that nobody leaves the map.
 - **Freeze time for pictures.** A development-only function that puts the camera anywhere and stops an effect half-way makes every check quick and repeatable. Keep it out of the production build.
 - **A bot has no eyes and cannot feel the mouse.** Look at every changed place, and ask a person about feel and sound.

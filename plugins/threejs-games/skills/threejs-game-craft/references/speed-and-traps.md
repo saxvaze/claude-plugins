@@ -35,13 +35,14 @@ Starting limits for the busiest view. Measure on the real target and write down 
 - **Effects read one depth texture.** Never draw the scene a second time to get depth.
 - **`MeshPhysicalMaterial` with clear coat lights every pixel twice.** Use it for a few things near the camera, not for a street full of cars.
 - **Create nothing during play.** Reuse vectors, particles, sounds and lamps. Call `dispose()` on geometry, materials, textures and render targets when a level ends.
+- **Load the same level three times and compare `renderer.info.memory`.** The numbers must be the same each time. What is forgotten most often is what was made only to warm up: by the end of the level it is no longer in the scene, so a clean-up that walks through the scene does not find it. Keep a list of it.
 
 ## Stutter
 
 A stop of 0.1 to 2 s the first time something appears is nearly always a shader being built or a texture being uploaded.
 
 1. **Confirm.** `renderer.info.programs.length` (WebGL) grows at the moment of the stop.
-2. **Warm up behind the loading screen.** Put one of everything in the scene, also of what appears later: the explosion, the last enemy, the muzzle flash. Turn off `frustumCulled`, call `await renderer.compileAsync(scene, camera)`, then draw one frame. Compiling alone does not upload textures or build shadow shaders.
+2. **Warm up behind the loading screen.** Put one of everything in the scene, also of what appears later: the explosion, the last enemy, the muzzle flash. Turn off `frustumCulled`, call `await renderer.compileAsync(scene, camera)`, then draw one frame. Compiling alone does not upload textures or build shadow shaders. Free these things with the level.
 3. **Compile for the target you draw into** (WebGL). Tone mapping and colour space are part of the shader. Call `renderer.setRenderTarget(yourTarget)` before `compileAsync`, or everything is built twice.
 4. **The number of lights is part of every lit shader** (WebGL). Adding a light, removing one, or changing its `visible` or `castShadow` rebuilds them all. Keep the number fixed and set `intensity` to 0.
 5. **Shadows of cut-out leaves and of solid things share one depth material** (WebGL). Which variant is needed can depend on the order of drawing, so warm up with both in view and check the count again after a minute of play.
@@ -81,6 +82,9 @@ A stop of 0.1 to 2 s the first time something appears is nearly always a shader 
 | Black squares or flashes, only with bloom | One NaN pixel, spread by the blur. Clamp before `pow`, `sqrt` and `normalize`, and stop NaN before the bloom |
 | Leaves of a tree lit from the wrong side, only without shadows | Triangles face inwards. Check the winding of generated tubes and trunks |
 | Things vanish at the edge of the screen | Bounds are out of date. Call `computeBoundingSphere()` after moving vertices or instances |
+| A thrown or animated body vanishes although you stand beside it | The bounds of a `SkinnedMesh` stay where it first stood. `takeBounds` in [hits-and-sound.md](hits-and-sound.md) |
+| Smoke or fog that reads depth is not drawn at all; `gl.getError()` gives 1282 (feedback loop) | It reads the depth texture that is being written. Copy it first: `soft.js` in [pipeline.md](pipeline.md) |
+| Specks along the edge of an effect inside an `if` | `dFdx`, `dFdy`, `fwidth` or `texture2D` with mipmaps inside a branch. Work them out before it |
 | Metal is black | No environment map |
 | Flat things flicker on the ground | Two surfaces in one place. `polygonOffset`, or 1 to 2 cm of distance |
 | Everything see-through is drawn twice | `DoubleSide` with `transparent`. Set `forceSinglePass = true` |

@@ -22,7 +22,7 @@
     {
       "name": "threejs-games",
       "source": "./plugins/threejs-games",
-      "description": "three.js Game Craft: build good-looking, smooth three.js games in the browser, with 32 graphics techniques, tested pipelines and speed limits.",
+      "description": "three.js Game Craft: build good-looking, smooth three.js games in the browser, with 32 graphics techniques, tested pipelines, hits and sound, and speed limits.",
       "category": "development",
       "tags": [
         "threejs",

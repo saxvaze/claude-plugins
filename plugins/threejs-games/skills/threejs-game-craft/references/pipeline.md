@@ -116,7 +116,7 @@ export function makeView(scene, camera, { host = document.body, most = 1.75, pix
   };
 
   return {
-    renderer, composer, depth: world.target.depthTexture,
+    renderer, composer, target: world.target, depth: world.target.depthTexture,
     /** set('bloom', false): a switched-off pass costs nothing. */
     set(name, on) { switches[name].enabled = on; },
     /** Behind the loading screen, with one of everything in view, also of what appears later. */
@@ -126,15 +126,51 @@ export function makeView(scene, camera, { host = document.body, most = 1.75, pix
     },
     /** Looks at the size every frame: phones send `resize` before the new size is known. */
     render(dt) { fit(); renderer.info.reset(); composer.render(dt); },
-    /** Draw calls and triangles of the whole last frame. `shaders` must not grow during play. */
-    cost: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, shaders: renderer.info.programs.length }),
+    /** Draw calls and triangles of the whole last frame. `shaders` must not grow during play, `shapes` and `textures` not when a level is loaded again. */
+    cost: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, shaders: renderer.info.programs.length, shapes: renderer.info.memory.geometries, textures: renderer.info.memory.textures }),
   };
 }
 ```
 
 - A sign glows when its **luminance** is above 1 (`0.21 r + 0.72 g + 0.07 b`, linear), not when one channel is. So the factor depends on the colour: about 2 for warm white, 5 for magenta, 15 for pure blue. `new THREE.Color(0xff2bd6).multiplyScalar(5)`, or the same as `emissiveIntensity`.
 - three.js 0.188 has no AO, god rays or motion blur for `WebGLRenderer`. Write a pass that reads `view.depth`, put it after `world`, and add it to `switches`.
+- **An effect drawn inside the world cannot read `view.depth`**: that texture is still being written. Copy it first, as `soft.js` does.
 - When an effect reads depth at a lower resolution, round to the middle of a real depth pixel first: `uv = (floor(uv * fullSize) + 0.5) / fullSize`. Otherwise a dark band lies across flat floors.
+
+### Smoke that fades where it meets something
+
+Without this a cloud of smoke ends in a straight line across a leg, a car or the ground. TSL has `softParticles`; for `WebGLRenderer` use this with `view.js`.
+
+```js
+// soft.js – soft smoke for WebGLRenderer. Copies the depth just before the smoke, and only in frames that have any.
+import * as THREE from 'three';
+
+/** Spread these into the uniforms of the smoke, `{ ...SOFT, map: … }`, and put SOFTLY at the top of its fragment shader. */
+export const SOFT = { tScene: { value: null }, uNear: { value: 0.1 }, uFar: { value: 1000 }, uSoft: { value: 0 } };
+export const SOFTLY = `
+  uniform highp sampler2D tScene; uniform float uNear, uFar, uSoft;
+  float ahead(float z) { return uNear * uFar / (uFar - z * (uFar - uNear)); }
+  // 0 where the smoke touches something, 1 from so many metres in front of it
+  float softly(float metres) { return uSoft < 0.5 ? 1.0 : smoothstep(0.0, metres, ahead(texelFetch(tScene, ivec2(gl_FragCoord.xy), 0).r) - ahead(gl_FragCoord.z)); }`;
+
+/** `smoke.onBeforeRender = depthForSmoke(view.target)`, on the first see-through mesh that needs it. */
+export function depthForSmoke(target) {
+  let copy = null;
+  return (renderer, scene, camera) => {
+    if (renderer.getRenderTarget() !== target) { SOFT.uSoft.value = 0; return; } // a mirror or a small picture has another size
+    const { width, height } = target;
+    if (!copy) copy = new THREE.WebGLRenderTarget(width, height, { format: THREE.RedFormat, type: THREE.UnsignedByteType, depthTexture: new THREE.DepthTexture(width, height, THREE.UnsignedIntType) });
+    else if (copy.width !== width || copy.height !== height) copy.setSize(width, height);
+    renderer.initRenderTarget(copy); renderer.copyTextureToTexture(target.depthTexture, copy.depthTexture); renderer.setRenderTarget(target);
+    SOFT.tScene.value = copy.depthTexture; SOFT.uNear.value = camera.near; SOFT.uFar.value = camera.far; SOFT.uSoft.value = 1;
+  };
+}
+```
+
+- In the fragment shader: `alpha *= softly(0.4);`. About 0.4 m suits a puff, 1 to 2 m a bank of fog.
+- The smoke is `transparent` with `depthWrite: false`, and all of it is one draw call. Hide the mesh (`visible = false`) while no puff is alive, or the copy is paid for in every frame.
+- Both depth textures need the same type, here `UnsignedIntType`.
+- **Leave it out on phones.** They draw the picture in tiles, and stopping half way to copy is expensive there. On one Mac at 1728 x 1080 it cost 0.2 ms.
 
 ## Formulas that must be exact
 
