@@ -1,6 +1,6 @@
 ---
 name: threejs-game-craft
-description: Use when building, restyling, reviewing or speeding up a three.js game or real-time 3D scene in the browser, with WebGLRenderer, WebGPURenderer or TSL. Triggers include "make it look better", "realistic", "AAA" or "it looks flat or cheap"; adding bloom, shadows, water, waves, weather, snow, particles, motion blur, god rays or any other visual effect; a game that stutters, runs slowly, looks different on phones or behaves differently at other frame rates; hits, damage and weapon or engine sound that feel weak; and calling a game or its graphics finished.
+description: Use when building, restyling, reviewing or speeding up a three.js game or real-time 3D scene in the browser, with WebGLRenderer, WebGPURenderer or TSL. Triggers include "make it look better", "realistic", "AAA" or "it looks flat or cheap"; adding bloom, shadows, water, waves, weather, wind, grass, trees, snow, particles, motion blur, god rays or any other visual effect; a game that stutters, runs slowly, looks different on phones or behaves differently at other frame rates; hits, damage and weapon or engine sound that feel weak; and calling a game or its graphics finished.
 license: MIT
 ---
 
@@ -30,6 +30,8 @@ Read the page when you reach that work, not all of them at the start.
 | Build or fix one of the 32 techniques | [references/techniques.md](references/techniques.md): how to build it, what goes wrong, how to check it. Search for `**<number>.` |
 | Set up the renderer, effects chain, soft smoke, waves, or arm and leg joints | [references/pipeline.md](references/pipeline.md): tested code to copy |
 | Make shots, blows, damage, falling bodies or sounds feel right | [references/hits-and-sound.md](references/hits-and-sound.md) |
+| Make woods, grass, wind, uneven ground, or windows one can look into | [references/nature.md](references/nature.md) |
+| Make wood, painted boards, furniture, seats, carpets or other cloth | [references/wood-and-cloth.md](references/wood-and-cloth.md) |
 | Add lamps, shadows, loading, quality levels or phone support, or find what is slow | [references/speed-and-traps.md](references/speed-and-traps.md) |
 | Write movement, collision, enemies, comfort settings, saving or tests | [references/gameplay.md](references/gameplay.md) |
 

@@ -80,6 +80,8 @@ A stop of 0.1 to 2 s the first time something appears is nearly always a shader 
 | A cloned object crashes, or its geometry is a plain object | `clone()` copies `userData` through JSON. Keep geometry, meshes and classes in a `WeakMap` |
 | Half a shape is missing; "Computed min/max have NaN values" | `Math.pow` of a cosine just below zero. Use `Math.max(0, …)` |
 | Black squares or flashes, only with bloom | One NaN pixel, spread by the blur. Clamp before `pow`, `sqrt` and `normalize`, and stop NaN before the bloom |
+| Every surface that faces up is black, others are fine | One NaN pixel in the environment picture (`PMREMGenerator.fromScene`). Often a hand-made shape without normals: call `computeVertexNormals()`. To find it, draw the scene into a float target, look for NaN with `readRenderTargetPixels`, and hide one child after another |
+| Something that never moves cannot be hit until it was first seen | Its world matrix was never worked out. Call `updateMatrixWorld()` once after placing it |
 | Leaves of a tree lit from the wrong side, only without shadows | Triangles face inwards. Check the winding of generated tubes and trunks |
 | Things vanish at the edge of the screen | Bounds are out of date. Call `computeBoundingSphere()` after moving vertices or instances |
 | A thrown or animated body vanishes although you stand beside it | The bounds of a `SkinnedMesh` stay where it first stood. `takeBounds` in [hits-and-sound.md](hits-and-sound.md) |

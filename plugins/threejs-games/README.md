@@ -29,6 +29,8 @@ Claude uses the skill by itself when you work on a three.js game. You can also c
 | [`SKILL.md`](skills/threejs-game-craft/SKILL.md) | The rules, which techniques a scene needs, the build order, the numbers that are usually wrong, the final report |
 | [`techniques.md`](skills/threejs-game-craft/references/techniques.md) | 32 techniques, from normal maps to Gerstner waves: how to build each one, what goes wrong, how to check it |
 | [`pipeline.md`](skills/threejs-game-craft/references/pipeline.md) | Tested effects chains for WebGL and WebGPU, smoke with soft edges, waves that things can float on, arm and leg joints |
+| [`nature.md`](skills/threejs-game-craft/references/nature.md) | Woods that move: one wind, real grass and ferns, bent trunks, uneven ground, and windows with a room behind them |
+| [`wood-and-cloth.md`](skills/threejs-game-craft/references/wood-and-cloth.md) | Seven looks of wood with real grain, worn paint, woven seats and carpets, all without picture files |
 | [`hits-and-sound.md`](skills/threejs-game-craft/references/hits-and-sound.md) | What a hit causes: marks that stay on moving bodies, damage you can read, falling bodies, sound by material, and measuring how loud a sound is |
 | [`speed-and-traps.md`](skills/threejs-game-craft/references/speed-and-traps.md) | Limits, stutter, lamps, phones, strange errors, names that are out of date |
 | [`gameplay.md`](skills/threejs-game-craft/references/gameplay.md) | Movement that is the same at every frame rate, collision, enemies, comfort, saving, tests |

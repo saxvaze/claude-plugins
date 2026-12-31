@@ -44,6 +44,17 @@ up -= gravity * dt;
 - **Keep one glowing part on every enemy** in a dark game, and switch it off when they die.
 - **The player and the enemies see equally far** in fog and storms. If the picture hides an enemy, the enemy must lose the player too.
 
+## Snipers and long views
+
+- **Zoom is a smaller `fov`**: `2 * atan(tan(fov / 2) / zoom)`. Divide the mouse speed by the same zoom, or nobody can aim.
+- **Through a scope everything is near.** Levels of detail, hidden dressing and fog that go by distance must divide it by the zoom, or the player shoots at the coarse model.
+- **Give an enemy that shoots from far away a long warning**: a visible line and a tone for about 1.7 s, damage that takes three hits to kill, and never two aiming at once. Then cover near the player decides, not luck.
+- **Guards who cannot reach the player do not shoot back.** They run for cover and look out again. That makes them targets worth waiting for.
+- **Put targets in the world when the player reaches the place meant for them.** Otherwise everything is shot from the first good view.
+- **Test the lines of sight in numbers**: from every hide to every target no tree, hill or rock may stand in the way, and whoever crouches in the hide is out of sight.
+- **A task that needs one gun can never run out of its rounds.** Put a box within reach when the gun is nearly empty.
+- **A line about what just happened replaces the lines still waiting.** Otherwise the radio warns about somebody who is already down.
+
 ## Input that waits
 
 - **A wait must not start again with each press.** An empty gun that reloads by itself after a short pause never reloads for a player who keeps clicking, if each click sets the pause again. Start it once, when the gun runs empty.
@@ -54,6 +65,7 @@ up -= gravity * dt;
 - **Shake, bob, roll and recoil go through one setting from 0 to 1.** At 0 the camera does not move by itself at all.
 - **The gun may jump on screen, the aim springs back.** An aimed burst stays on the target without the player correcting it.
 - **An effect must not hide the target.** Make the muzzle flash smaller while aiming, and dimmer on guns that fire quickly.
+- **Think of trackpads.** Holding two fingers to aim leaves no finger to click. Offer a setting that fires with the space bar, and keep another key for jumping.
 - **No game keys on Ctrl, Cmd or Alt.** Ctrl+W closes the tab, and the page cannot prevent it. Crouch on C.
 - **Read `event.code`, not `event.key`**, so that W A S D works on every keyboard. Forget all held keys when the window loses focus.
 - **Sound is half of the weight.** Vary each repeated sound a little, let walls dull it, delay what is far away, and give each place its own echo. More in [hits-and-sound.md](hits-and-sound.md).
@@ -69,6 +81,7 @@ up -= gravity * dt;
 
 - **Rules without graphics get ordinary tests:** saving, collision, pathfinding, timing, mission steps.
 - **A bot that plays through the real inputs** answers two questions: can this level be finished, and how often does one die? Results vary a lot, so judge by at least 10 runs, and compare with the old version in the same minutes.
+- **Play whole levels with the bot, not only from checkpoints.** One got stuck in every full run and never when started at a checkpoint.
 - **A bot that stops is a finding, not bad luck.** Look at where it stands and what it is trying to do before you run it again. It presses buttons as players do and you do not.
 - **A tab in the background draws almost no frames** and slows its timers. Step the game by hand in tests, or keep the tab in view.
 - **Let the player run, jump and crouch at random** for some thousand simulated minutes after changing movement or collision, and check that nobody leaves the map.

@@ -1,7 +1,7 @@
 {
   "name": "threejs-games",
   "displayName": "three.js Game Craft",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Guidance for building good-looking, smooth three.js games in the browser: 32 graphics techniques with numbers and checks, tested WebGL and WebGPU pipelines, hits, damage and sound, speed limits, phones, and the usual traps.",
   "author": {
     "name": "saxvaze",

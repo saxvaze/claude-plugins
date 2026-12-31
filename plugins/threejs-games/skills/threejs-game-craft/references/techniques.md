@@ -33,6 +33,7 @@ Each has the reason it exists, how to build it, what goes wrong, and how to chec
 **4. PBR materials** (physically based rendering) – metal looks like metal and glass like glass.
 - Build: `MeshStandardMaterial`. `metalness` is 0 or 1, with values between only where dirt meets metal. Keep base colours away from pure black and pure white. Use `MeshPhysicalMaterial` only where its extra feature is visible: clear coat, transmission, sheen.
 - Brushed metal: `anisotropy` on `MeshPhysicalMaterial`. A lamp is smeared **across** the scratches, not along them. three.js smears it along the u direction of the texture, so either u runs across the scratches or `anisotropyRotation` is `Math.PI / 2`. Start at 0.4 and compare with 0: much more, and the metal looks like dull plastic. Fade out drawn scratches where they are thinner than two pixels, or they flicker.
+- Wood and cloth: [wood-and-cloth.md](wood-and-cloth.md).
 - Avoid: metal without an environment map (it turns black); `transmission` on many objects, since it draws the scene again; light and shadow painted into the colour texture.
 - Check: put a metal, a rubber and a glass ball side by side. Anybody can tell which is which.
 
